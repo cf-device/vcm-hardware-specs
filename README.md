@@ -8,10 +8,10 @@ CF-Device designs and manufactures rugged vehicle-mount computers, industrial ta
 
 | Spec | Value |
 |---|---|
-| OS | Android 11.0 or embedded Linux 5.10 (Android 14.0 / Linux 6.1 on VCM M10) |
-| CAN bus | Native SocketCAN, 2 channels standard, up to 4 on VCM V12 PRO / S10-2 PRO |
-| Protocols | J1939, CANopen, ISO15765, ISOBUS VT (ISO 11783-6) |
-| Power input | 5-36V DC, wide-voltage, ignition sense, reverse-polarity protection |
+| OS | Per model: Android 14 / Linux 6.1 (M10); Android 11 / Linux 5.10 (V10-2, V7-2, S10-2 PLUS, S10-2 PRO, V12 PRO, TANK V2); Android 6.0.1 / Linux 3.10 (S10-2, S7); Android 9.0 only (V10 PRO, V7 PRO, V8 PRO) |
+| CAN bus | 1 to 4 channels by model; up to 4 on V12 PRO, S10-2 PRO, S10-2 PLUS and TANK V2 |
+| Protocols | J1939, CANopen, ISO15765 listed on most models; CF ISOBUS VT listed on selected models |
+| Power input | Wide-voltage DC with ignition sense, 5-36V or 9-36V by model; reverse-polarity protection listed on selected models |
 | Ingress protection | IP65-IP67 (model dependent) |
 | Vibration (3rd-party tested) | 7.0 Grms random, 10-1000 Hz, 8h/axis, all 3 axes, powered on |
 | Shock (3rd-party tested) | 50 g / 18 ms half-sine, 3 shocks × 5 directions, powered on |
