@@ -1,37 +1,97 @@
-# CF-Device VCM/TANK Hardware Specifications
+# Rugged Vehicle Terminal Integration Guide (7"–12.1" VCM & TANK V2)
 
-Public reference specs for CF-Device's rugged vehicle-mount computer lineup — for fleet integrators, OEMs and developers evaluating hardware for vehicle-mount deployment.
+Technical reference for vehicle OEMs, fleet telematics integrators, precision-agriculture builders and embedded Linux/Android engineers integrating **CF-Device** rugged vehicle-mount tablets (**VCM series**) and screenless vehicle computers (**TANK V2**).
 
-CF-Device designs and manufactures rugged vehicle-mount computers, industrial tablets and screenless onboard terminals for commercial fleets, agriculture, construction and mining. ISO 9001:2015 certified, shipping 140,000+ units annually to 33 countries.
+> **Manufacturer**: [CF-Device](https://www.cf-device.com/) is the brand of **Shenzhen CF INTECH Intelligent Technology Co., Ltd.** (Shenzhen factory + Beijing/Shenzhen R&D centers, ISO 9001:2015 Quality Management System, rugged vehicle terminals built since 2018).
+> **B2B Terms**: MOQ 1 unit (sample testing supported) · 3–4 weeks ex-factory production lead time (shipping separate) · 1-year hardware warranty · Direct [OEM / ODM customization](https://www.cf-device.com/services/).
 
-## Common Platform Specs (all VCM models)
+---
 
-| Spec | Value |
-|---|---|
-| OS | Per model: Android 14 / Linux 6.1 (M10); Android 11 / Linux 5.10 (V10-2, V7-2, S10-2 PLUS, S10-2 PRO, V12 PRO, TANK V2); Android 6.0.1 / Linux 3.10 (S10-2, S7); Android 9.0 only (V10 PRO, V7 PRO, V8 PRO) |
-| CAN bus | 1 to 4 channels by model; up to 4 on V12 PRO, S10-2 PRO, S10-2 PLUS and TANK V2 |
-| Protocols | J1939, CANopen, ISO15765 listed on most models; CF ISOBUS VT listed on selected models |
-| Power input | Wide-voltage DC with ignition sense, 5-36V or 9-36V by model; reverse-polarity protection listed on selected models |
-| Ingress protection | IP65-IP67 (model dependent) |
-| Vibration (3rd-party tested) | 7.0 Grms random, 10-1000 Hz, 8h/axis, all 3 axes, powered on |
-| Shock (3rd-party tested) | 50 g / 18 ms half-sine, 3 shocks × 5 directions, powered on |
-| Operating temp | -30°C to +70°C |
-| Certifications | CE, RED, ECE R10, FCC, RCM, RoHS, China 3C |
+## 1. Quick-Select Hardware Matrix (All 15 Production Models)
 
-## Screen size classes
+All 15 models support **CF ISOBUS VT**, are sealed to **IP65 or IP67**, carry **CE & FCC** compliance, are **tested to MIL-STD-810 vibration & ISO 16750** (listed on official datasheets; third-party 7.0 Grms 10–1000 Hz vibration & 50 g / 18 ms shock test reports cover the 14 established models), and run direct vehicle DC power with **no internal lithium battery** (preventing battery swelling or thermal risk in +70 °C parked cabs).
 
-| Size | Models |
-|---|---|
-| 7" | VCM V7-2, V7A-2, V7 PRO, S7 |
-| 8" | VCM V8 PRO |
-| 10.1" | VCM M10, V10 PRO, V10-2, S10-2 / S10-2 PLUS / S10-2 PRO |
-| 12.1" | VCM V12 PRO, V12, V12-2 |
-| Screenless | TANK V2 (drives external 10.1" or 12.1" display) |
+| Model | Display | OS Options (Single OS / Unit) | Power Input | Sealing | Operating Temp | CAN Channels | Max Cameras | Key Strengths | Product Page |
+|---|---|---|---|---|---|---|---|---|---|
+| **VCM M12** | 10.1" (1280×800) | Android 14 / Linux 5.4 | 5–36V DC | IP65 | −30 to +70 °C | 2 CAN | 8× AHD | **Up to 12 TOPS AI** (QCM6490), 8GB/128GB UFS, 4G/5G + 433 MHz, DMS + AVM 360° | [VCM M12](https://www.cf-device.com/product/vcm-m12/) |
+| **VCM M10** | 10.1" (1280×800) | Android 14 / Linux 6.1 | 5–36V DC | IP65 | −30 to +70 °C | 2 CAN | 8× AHD | **6 TOPS NPU**, Automotive Gigabit Ethernet, DMS + FCW + AVM 360°, delayed shutdown | [VCM M10](https://www.cf-device.com/product/vcm-m10/) |
+| **VCM V12 PRO** | 12.1" (1280×800) | Android 11 / Linux 5.10 | 5–36V DC | IP67 | −30 to +70 °C | 4 SocketCAN | 8× AHD | Large 12.1" HD, Gigabit Ethernet (M12 X-Code), 4× ADC, 4× 12V out, AVM 360° | [VCM V12 PRO](https://www.cf-device.com/product/vcm-v12-pro/) |
+| **VCM V12-2** | 12.1" (1280×800) | Android 11 / Linux 5.10 | 9–36V DC | IP67 | −30 to +70 °C | 3 (2× 2.0B + 1× FD) | 4× AHD | 12.1" IP67, CAN FD, Gigabit Ethernet, USB 3.0, external SIM, Qt 5.15.7 | [VCM V12-2](https://www.cf-device.com/product/vcm-v12-2/) |
+| **VCM V12** | 12.1" (1024×768) | Android 9.0 | 9–36V DC | IP65 | −20 to +70 °C | 1–2 CAN | 4× 720p / 2× 1080p | 4:3 tractor/machinery screen, supercapacitor backup, aluminum back | [VCM V12](https://www.cf-device.com/product/vcm-v12/) |
+| **VCM V10-2** | 10.1" (1280×800) | Android 11 / Linux 5.10 | 9–36V DC | IP67 | −30 to +70 °C | 2 CAN (+1 opt.) | 4× AHD | Slim 0.99 kg IP67, Dual SIM 4G, optional RTK & hand mic, AVM 360° | [VCM V10-2](https://www.cf-device.com/product/vcm-v10-2/) |
+| **VCM V10 PRO** | 10.1" (1024×600) | Android 9.0 | 9–36V DC | IP65 | −30 to +70 °C | 1–2 CAN | 4× 720p / 2× 1080p | 4 datasheet pinout options, optional cm-level GNSS & INS | [VCM V10 PRO](https://www.cf-device.com/product/vcm-v10-pro/) |
+| **VCM S10-2 PLUS** | 10.1" (1280×800) | Android 11 / Linux 5.10 | 5–36V DC | IP65 | −30 to +70 °C | Up to 4 CAN | 8× AHD | 1280×800 HD, 4 CAN, 8 AHD, USB 3.0, delayed shutdown, optional RTK radio | [VCM S10-2 PLUS](https://www.cf-device.com/product/vcm-s10-2-plus/) |
+| **VCM S10-2 PRO** | 10.1" (1024×600) | Android 11 / Linux 5.10 | 5–36V DC | IP65 | −30 to +70 °C | Up to 4 CAN | 8× AHD | 4 CAN, 8 AHD, 5× 12V out, 4× ADC, delayed shutdown, optional radio | [VCM S10-2 PRO](https://www.cf-device.com/product/vcm-s10-2-pro/) |
+| **VCM S10-2** | 10.1" (1024×600) | Android 6.0.1 / Linux 3.10 | 5–36V DC | IP65 | −20 to +70 °C | 1–2 CAN | 2–4× CVBS | Proven standard 10.1" terminal, delayed shutdown | [VCM S10-2](https://www.cf-device.com/product/vcm-s10-2/) |
+| **VCM V8 PRO** | 8" (1280×720) | Android 9.0 | 9–36V DC | IP65 | −30 to +70 °C | 1 CAN | 4× 720p / 2× 1080p | **9 physical tactile keys** (glove & blind cab operation) | [VCM V8 PRO](https://www.cf-device.com/product/vcm-v8-pro/) |
+| **VCM V7-2** | 7" (1024×600) | Android 11 / Linux 5.10 | 5–36V DC | IP65 (IP67 opt.) | −30 to +70 °C | 3 (2× 2.0B + 1× FD) | 4× AHD | Compact 7" 5G, **16-LED guidance lightbar**, CAN FD, GbE, USB 3.0 | [VCM V7-2](https://www.cf-device.com/product/vcm-v7-2/) |
+| **VCM V7 PRO** | 7" (1024×600) | Android 9.0 | 9–36V DC | IP65 | −30 to +70 °C | 2 CAN | AHD | Compact 0.7 kg entry-level Android terminal, optional cm-level GNSS | [VCM V7 PRO](https://www.cf-device.com/product/vcm-v7-pro/) |
+| **VCM S7** | 7" (1024×600) | Android 6.0.1 / Linux 3.10 | 9–36V DC | IP65 | −30 to +70 °C | 2 CAN | 2× CVBS | Lightweight 7" dual-OS terminal | [VCM S7](https://www.cf-device.com/product/vcm-s7/) |
+| **TANK V2** | Screenless (HDMI out) | Android 11 / Linux 5.10 | 5–36V DC | IP65 | −30 to +70 °C | 4 (2× 2.0B + 2× FD) | 4× 720p / 2× 1080p | Split-cab 5G box PC (0.69 kg), GbE, USB 3.0 Type-C, 10.1"/12.1" ext. screen | [TANK V2](https://www.cf-device.com/product/tank-v2/) |
 
-## Full hardware guide
+- Full side-by-side comparison & hardware guide: [VCM Model Comparison Chart](https://www.cf-device.com/blog/hardware/vcm-model-comparison-can-cameras-voltage-ip-rating/) · [Rugged Vehicle Tablet Hardware Guide (2026)](https://www.cf-device.com/blog/hardware/rugged-vehicle-tablet-hardware-guide-2026/)
+- Browse by category: [Linux Rugged Tablets](https://www.cf-device.com/linux-rugged-vehicle-tablet/) · [10-Inch Rugged Tablets](https://www.cf-device.com/10-inch-rugged-vehicle-tablet/) · [12-Inch Rugged Tablets](https://www.cf-device.com/12-inch-rugged-vehicle-tablet/) · [IP67 Waterproof Tablets](https://www.cf-device.com/ip67-waterproof-vehicle-tablet/)
 
-For durability testing methodology, CAN/J1939 integration, and screen-size selection guidance, see the [rugged vehicle tablet hardware guide](https://www.cf-device.com/blog/hardware/rugged-vehicle-tablet-hardware-guide-2026/).
+---
 
-## Contact
+## 2. Wiring Harness & Connector Reference
 
-Specs or quote requests: [cf-device.com/contact](https://www.cf-device.com/contact/)
+Official waterproof harnesses ship at 500 mm standard, with custom OEM harness lengths (1 m–7 m) built directly from customer schematics. See full [Wiring Harnesses & Accessories](https://www.cf-device.com/accessories/wiring-harnesses/).
+
+### TE AMPSEAL 26-Pin Mating Parts (For In-House Crimping)
+- **Plug Housing (26-pin)**: TE Connectivity `3-1437290-7`
+- **Crimp Socket Contacts**: TE Connectivity `3-1447221-3`
+
+### Power & Ignition Wiring Checklist
+1. **Constant Battery (`B+`) + Switched Ignition (`ACC`)**: Always wire `ACC` to a clean ignition-switched rail so delayed shutdown / supercapacitor save sequences trigger cleanly when the key turns off.
+2. **Ground Return**: Route `GND` directly to a clean chassis/battery negative bus — avoid sharing high-noise hydraulic solenoid grounds.
+3. **12V / 24V Cranking Protection**: 5–36V DC models (and 9–36V models customizable to 5–36V for OEM projects) handle cold-crank voltage drops without rebooting.
+4. **Camera Extension Cables**: Standard waterproof M12 4-pin AHD extension cables are 5 m (3 m, 10 m, 15 m, 20 m options available for haul trucks and long buses). See [Vehicle Cameras](https://www.cf-device.com/accessories/vehicle-cameras/).
+
+---
+
+## 3. Linux SocketCAN Quick-Start (J1939 & CAN FD)
+
+On Debian-based Linux VCM models (`Linux 5.10` / `Linux 6.1` / `Linux 5.4`), CAN interfaces expose standard kernel **SocketCAN** devices (`can0`, `can1`, etc.).
+
+### Bring Up Standard J1939 (250 kbps)
+```bash
+sudo ip link set can0 down
+sudo ip link set can0 type can bitrate 250000 restart-ms 100
+sudo ip link set can0 up
+candump can0
+```
+
+### Bring Up CAN FD (VCM V12-2, VCM V7-2, TANK V2)
+```bash
+sudo ip link set can0 down
+sudo ip link set can0 type can bitrate 500000 dbitrate 2000000 fd on restart-ms 100
+sudo ip link set can0 up
+candump -x can0
+```
+
+### Basic Bus Diagnostics
+```bash
+ip -details -statistics link show can0
+```
+- Verify `120 Ω` termination resistors at both physical ends of the vehicle CAN backbone.
+- For **ISOBUS (ISO 11783)** agricultural implements (250 kbps), see [CF ISOBUS VT & SDK](https://www.cf-device.com/software/isobus-vt-sdk/).
+
+---
+
+## 4. Real-World Deployment Architectures & Software Stack
+
+- **6 NDA-Anonymized Production Case Studies** (Mining dual-size shared-harness OEM, ISOBUS tractor guidance, Fleet DMS + AVM 360°, Split-cab TANK V2, Warehousing): [Case Studies](https://www.cf-device.com/case-studies/)
+- **In-House Vehicle Software**:
+  - [CF ISOBUS VT & SDK](https://www.cf-device.com/software/isobus-vt-sdk/)
+  - [CF DMS Driver Monitoring](https://www.cf-device.com/software/dms-driver-monitoring/)
+  - [CF AVM 360° Surround View](https://www.cf-device.com/software/avm-360-surround-view/)
+  - [CF-Device MDM & Open API](https://www.cf-device.com/software/mdm-fleet-device-management/)
+
+---
+
+## 5. Technical Support & Sample Evaluation
+- **Website**: [https://www.cf-device.com/](https://www.cf-device.com/)
+- **Engineering & Quotes**: [https://www.cf-device.com/contact/](https://www.cf-device.com/contact/) · `service@cf-device.com`
+- **YouTube Hardware Overviews**: [@CFDEVICE](https://www.youtube.com/@CFDEVICE)
+- **X (Twitter)**: [@CFDeviceTech](https://x.com/CFDeviceTech)
