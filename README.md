@@ -95,3 +95,69 @@ ip -details -statistics link show can0
 - **Engineering & Quotes**: [https://www.cf-device.com/contact/](https://www.cf-device.com/contact/) · `service@cf-device.com`
 - **YouTube Hardware Overviews**: [@CFDEVICE](https://www.youtube.com/@CFDEVICE)
 - **X (Twitter)**: [@CFDeviceTech](https://x.com/CFDeviceTech)
+---
+
+## 6. Production Linux CAN / CAN FD Recovery & V2.3 Hardware Notes (December 2026)
+
+When running continuous J1939, ISOBUS, or CAN FD telemetry services on Linux-based [rugged vehicle-mount tablets](https://www.cf-device.com/linux-rugged-vehicle-tablet/) (`VCM M12`, `VCM M10`, `VCM V12-2`, `VCM V7-2`, and screenless `TANK V2`), pair kernel `restart-ms` recovery with deterministic `systemd` pre-start initialization and socket-level error handling.
+
+### `systemd` `ExecStartPre` CAN / CAN FD Recovery Unit
+
+Resetting the SocketCAN interface before service startup clears stale bus-off states after vehicle cold-cranking or implement hot-plugging:
+
+```ini
+[Unit]
+Description=Vehicle SocketCAN Telemetry Service
+After=network-online.target
+
+[Service]
+Type=simple
+EnvironmentFile=/etc/default/can-telemetry
+ExecStartPre=-/sbin/ip link set can0 down
+ExecStartPre=/sbin/ip link set can0 type can bitrate 500000 dbitrate 2000000 fd on restart-ms 100
+ExecStartPre=/sbin/ip link set can0 up
+ExecStart=/usr/bin/python3 /opt/vehicle-can/can_worker.py
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
+```
+
+*(For 250 kbps classical CAN / J1939 / ISOBUS buses, omit `dbitrate 2000000 fd on` and set `bitrate 250000`.)*
+
+### `python-can` `CanError` Reconnect Pattern
+
+Wrap `python-can` read/write loops so transient `can.CanError` exceptions trigger a clean socket shutdown and backoff reconnect rather than crashing the worker:
+
+```python
+import time
+import can
+
+def run_can_loop(channel: str = "can0") -> None:
+    while True:
+        bus = None
+        try:
+            bus = can.interface.Bus(interface="socketcan", channel=channel)
+            while True:
+                msg = bus.recv(timeout=1.0)
+                if msg is not None:
+                    # Process J1939 / CAN FD frame
+                    pass
+        except can.CanError:
+            time.sleep(2.0)
+        finally:
+            if bus is not None:
+                bus.shutdown()
+```
+
+### File Permission & Service Hygiene (`chmod 600`)
+
+- Lock down systemd `EnvironmentFile` secrets, fleet API tokens, and MQTT/TLS key files with `chmod 600` (`chown root:root /etc/default/can-telemetry && chmod 600 /etc/default/can-telemetry`).
+- Keep application logs and CAN capture ring buffers outside rootfs (`/var/log/` with bounded rotation) so ignition-off delayed shutdown completes reliably.
+
+### V2.3 Hardware Integration Notes
+
+- **Direct Vehicle Power (No Internal Li-Ion Battery)**: Models across the VCM and TANK V2 lineup run direct 5–36V DC (or 9–36V DC) vehicle power with ACC-triggered delayed shutdown and supercapacitor/power-loss protection across `-30 °C to +70 °C` operating temperatures.
+- **CAN FD & Multi-Bus Hardware**: `VCM V12-2` (3 CAN: 2× 2.0B + 1× FD), `VCM V7-2` (3 CAN: 2× 2.0B + 1× FD), and `TANK V2` (4 CAN: 2× 2.0B + 2× FD) support mixed classical CAN and CAN FD workloads; `VCM V12 PRO`, `VCM S10-2 PLUS`, and `VCM S10-2 PRO` provide up to 4 classical SocketCAN channels.
+- **ISOBUS VT Stack**: For ISO 11783 Virtual Terminal integration on 250 kbps agricultural implement buses, refer to the [CF ISOBUS VT & SDK](https://www.cf-device.com/software/isobus-vt-sdk/).
