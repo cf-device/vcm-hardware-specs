@@ -1,0 +1,5 @@
+site_name: CF-Device Rugged Linux Vehicle Terminals
+site_url: https://www.cf-device.com/linux-rugged-vehicle-tablet/
+docs_dir: docs
+nav:
+  - Overview: index.md
